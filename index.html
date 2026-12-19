@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b2530" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffc72c'/%3E%3Cg fill='%230b2530'%3E%3Crect x='14' y='14' width='4' height='36'/%3E%3Crect x='21' y='14' width='2' height='36'/%3E%3Crect x='26' y='14' width='6' height='36'/%3E%3Crect x='35' y='14' width='2' height='36'/%3E%3Crect x='40' y='14' width='4' height='36'/%3E%3Crect x='47' y='14' width='3' height='36'/%3E%3C/g%3E%3C/svg%3E" />
+    <title>Sklad</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Shrift sahifani to'smasligi uchun fonda yuklanadi -->
+    <link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" /></noscript>
+
+    <!-- Splash ekran: JavaScript yuklanishidan oldin ham ko'rinadi, ilova tayyor bo'lgach silliq yo'qoladi -->
+    <style>
+      #splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #0b2530; color: #fff; overflow: hidden;
+        font-family: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer;
+        transition: opacity .55s ease, transform .55s cubic-bezier(.4, 0, .2, 1), visibility .55s; }
+      #splash.out { opacity: 0; transform: scale(1.05); visibility: hidden; pointer-events: none; }
+      .sp-bg { position: absolute; inset: 0;
+        background: radial-gradient(55% 45% at 50% 40%, rgba(255, 199, 44, .2), transparent 70%),
+          repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 2px, transparent 2px 6px, rgba(255,255,255,.04) 6px 7px, transparent 7px 14px, rgba(255,255,255,.04) 14px 18px, transparent 18px 30px);
+        animation: sp-fade 1s ease both; }
+      .sp-center { position: relative; display: grid; justify-items: center; gap: 16px; text-align: center; padding: 24px; }
+      .sp-tile { position: relative; width: 104px; height: 104px; border-radius: 30px; background: #ffc72c; display: grid; place-items: center; overflow: hidden;
+        box-shadow: 0 22px 60px rgba(255, 199, 44, .38), inset 0 -6px 0 rgba(0,0,0,.07); animation: sp-pop .75s cubic-bezier(.2, 1.25, .3, 1) both; }
+      .sp-bars { width: 60px; height: 60px; }
+      .sp-b { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); animation: sp-grow .5s cubic-bezier(.2, .9, .3, 1) forwards; animation-delay: calc(.4s + var(--i) * .06s); }
+      .sp-laser { position: absolute; left: 10px; right: 10px; top: 14px; height: 3px; border-radius: 2px; background: #e11d2e; box-shadow: 0 0 14px 3px rgba(225, 29, 46, .65); opacity: 0; animation: sp-scan .85s ease-in-out 1.05s both; }
+      .sp-word { font-size: 44px; font-weight: 700; letter-spacing: -.035em; line-height: 1; animation: sp-up .6s ease 1.2s both; }
+      .sp-tag { color: #9fbac2; font-size: 15px; font-family: "Instrument Sans", system-ui, sans-serif; animation: sp-up .6s ease 1.35s both; }
+      .sp-bar { position: absolute; left: 50%; bottom: max(11vh, 56px); width: 132px; height: 4px; margin-left: -66px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; }
+      .sp-bar i { display: block; height: 100%; background: #ffc72c; border-radius: 2px; transform-origin: left; animation: sp-load 2s cubic-bezier(.3, .7, .2, 1) both; }
+      @keyframes sp-pop { from { opacity: 0; transform: scale(.55) rotate(-10deg); } to { opacity: 1; transform: none; } }
+      @keyframes sp-grow { to { transform: scaleY(1); } }
+      @keyframes sp-scan { 0% { opacity: 0; top: 14px; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; top: 84px; } }
+      @keyframes sp-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+      @keyframes sp-load { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+      @keyframes sp-fade { from { opacity: 0; } to { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) {
+        #splash *, #splash { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .2s !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="splash" role="status" aria-label="Sklad yuklanmoqda">
+      <div class="sp-bg"></div>
+      <div class="sp-center">
+        <div class="sp-tile">
+          <svg class="sp-bars" viewBox="0 0 56 56" fill="#0b2530" aria-hidden="true">
+            <rect class="sp-b" style="--i:0" x="2" y="4" width="3" height="48" />
+            <rect class="sp-b" style="--i:1" x="8" y="4" width="1.5" height="48" />
+            <rect class="sp-b" style="--i:2" x="12" y="4" width="4.5" height="48" />
+            <rect class="sp-b" style="--i:3" x="19.5" y="4" width="1.5" height="48" />
+            <rect class="sp-b" style="--i:4" x="24" y="4" width="3" height="48" />
+            <rect class="sp-b" style="--i:5" x="30" y="4" width="1.5" height="48" />
+            <rect class="sp-b" style="--i:6" x="34.5" y="4" width="4.5" height="48" />
+            <rect class="sp-b" style="--i:7" x="42" y="4" width="1.5" height="48" />
+            <rect class="sp-b" style="--i:8" x="47" y="4" width="3" height="48" />
+          </svg>
+          <i class="sp-laser"></i>
+        </div>
+        <div class="sp-word">Sklad</div>
+        <div class="sp-tag">Ombor hisobi bir joyda</div>
+      </div>
+      <div class="sp-bar"><i></i></div>
+    </div>
+    <script>
+      (function () {
+        var t0 = Date.now(), MIN = 2100, done = false;
+        // Ilova tayyor bo'lganda chaqiriladi; animatsiya tugamaguncha kutadi
+        window.hideSplash = function (force) {
+          var el = document.getElementById("splash");
+          if (!el || done) return;
+          var wait = force ? 0 : Math.max(0, MIN - (Date.now() - t0));
+          done = true;
+          setTimeout(function () {
+            el.classList.add("out");
+            setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 650);
+          }, wait);
+        };
+        // bosib o'tkazib yuborish (animatsiya boshlangach)
+        document.getElementById("splash").addEventListener("click", function () {
+          if (Date.now() - t0 > 700) window.hideSplash(true);
+        });
+        // xavfsizlik: ilova hech qachon javob bermasa ham ekran qotib qolmaydi
+        setTimeout(function () { window.hideSplash(true); }, 8000);
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
