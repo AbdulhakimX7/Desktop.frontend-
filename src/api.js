@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 // Telefondan ham ishlashi uhun backend manzili brauzer manzilidan olinadi
-const BASE = `${location.protocol}//${location.hostname}c:8000/api`;
+const BASE = `${location.protocol}//${location.hostname}:8000/api`;
 
 let token = "";
 try {
