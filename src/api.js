@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 
-// Telefondan ham ishlashi uhun backend manzili brauzer manzilidan olinadi
-const BASE = `${location.protocol}//${location.hostname}:8000/api`;
+// Telefondan ham ishlashi uchun backend manzili brauzer manzilidan olinadi
+// Serverda VITE_API_URL beriladi (masalan https://sklad-backend.up.railway.app), lokalda 8000-port ishlatiladi
+const BASE = (import.meta.env.VITE_API_URL || `${location.protocol}//${location.hostname}:8000`).replace(/\/+$/, "") + "/api";
 
 let token = "";
 try {
