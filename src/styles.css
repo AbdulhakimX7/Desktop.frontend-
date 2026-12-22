@@ -416,3 +416,11 @@ input:focus, select:focus { outline: none; border-color: var(--brand); box-shado
 
 /* telefonda statistika belgilari qiymat ustiga chiqib ketmasin */
 @media (max-width: 860px) { .stat-ic { display: none; } }
+
+/* shtrix-kod skaneri */
+.scan-box { position: relative; border-radius: 18px; overflow: hidden; background: #000; min-height: 120px; }
+.scan-box .video { display: block; width: 100%; max-height: 52vh; object-fit: cover; background: #000; }
+.scan-box.live::after { content: ""; position: absolute; inset: 18% 10%; border: 2px solid rgba(255,199,44,.9); border-radius: 14px; box-shadow: 0 0 0 999px rgba(0,0,0,.35); pointer-events: none; }
+.scan-line { position: absolute; left: 12%; right: 12%; top: 22%; height: 3px; border-radius: 2px; background: #e11d2e; box-shadow: 0 0 14px 3px rgba(225,29,46,.6); animation: scanmove 1.6s ease-in-out infinite alternate; z-index: 2; }
+@keyframes scanmove { to { top: 76%; } }
+@media (prefers-reduced-motion: reduce) { .scan-line { animation: none; top: 50%; } }
