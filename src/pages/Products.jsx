@@ -166,9 +166,10 @@ export default function Products({ user }) {
   });
   const done = () => { setModal(null); reload(); };
   const remove = async (p) => {
-    if (!window.confirm(`«${p.name}» o'chirilsinmi?`)) return;
+    if (!window.confirm(`«${p.name}» o'chirilsinmi?\n\nKirim yoki sotuv tarixi bo'lsa, tovar arxivga olinadi: ro'yxatdan yo'qoladi, lekin hisobotlar buzilmaydi.`)) return;
     try {
-      await api(`/products/${p.id}/`, { method: "DELETE" });
+      const r = await api(`/products/${p.id}/`, { method: "DELETE" });
+      if (r?.archived) toast("Tovar arxivga olindi, tarix saqlandi");
       reload();
     } catch (e) {
       toast(e.message, "bad");
