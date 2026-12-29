@@ -93,7 +93,7 @@ function TelegramLogin({ bot, onLogin }) {
   if (step === "register") {
     return (
       <form className="form" onSubmit={register}>
-        <div className="notice ok"><Icon name="check" size={18} /> Telegram tasdiqlandi. Endi o'z hisobingizni yarating.</div>
+        <div className="notice ok"><Icon name="check" size={18} /> Telegram tasdiqlandi. Endi o'z hisobingizni yarating: sizga alohida, bo'sh do'kon ochiladi.</div>
         <ErrorBox>{err}</ErrorBox>
         <label className="field"><span>Ismingiz</span><input value={f.full_name} onChange={set("full_name")} required autoFocus /></label>
         <label className="field"><span>Login (lotin harflari)</span>

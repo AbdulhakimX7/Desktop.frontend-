@@ -43,7 +43,8 @@ export function MoveList({ items, empty }) {
   return (
     <ul className="moves">
       {items.map((m) => {
-        const plus = m.kind === "in" || m.kind === "return";
+        // inventarizatsiyada miqdor ishorali: + ortiq chiqdi, − kam chiqdi
+        const plus = m.kind === "in" || m.kind === "return" || (m.kind === "stocktake" && Number(m.amount) > 0);
         return (
           <li key={m.id}>
             <span className={`dot ${plus ? "in" : "out"}`}>{plus ? "↓" : "↑"}</span>
@@ -53,7 +54,7 @@ export function MoveList({ items, empty }) {
                 {KIND_NAMES[m.kind]}{m.party_name ? ` · ${m.party_name}` : ""}{m.note ? ` · ${m.note}` : ""} · {fmtDate(m.created_at)}
               </small>
             </div>
-            <em className={plus ? "in" : "out"}>{plus ? "+" : "−"}{fmt(m.amount)} {m.unit}</em>
+            <em className={plus ? "in" : "out"}>{plus ? "+" : "−"}{fmt(Math.abs(Number(m.amount)))} {m.unit}</em>
           </li>
         );
       })}

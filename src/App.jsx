@@ -8,7 +8,9 @@ import Products from "./pages/Products.jsx";
 import Movements from "./pages/Movements.jsx";
 import Debts from "./pages/Debts.jsx";
 import Parties from "./pages/Parties.jsx";
+import Receipts from "./pages/Receipts.jsx";
 import Reports from "./pages/Reports.jsx";
+import Stocktake from "./pages/Stocktake.jsx";
 import Users from "./pages/Users.jsx";
 import Profile from "./pages/Profile.jsx";
 
@@ -17,11 +19,13 @@ const PAGES = [
   { key: "home", label: "Bosh sahifa", icon: "home", roles: [A, S, V], C: Dashboard },
   { key: "sale", label: "Sotuv", icon: "cart", sub: "Tovarni tanlang, savatga qo'shing va soting", roles: [A, S, V], C: Sale },
   { key: "products", label: "Tovarlar", icon: "box", sub: "Ombordagi tovarlar, narxlar va qoldiq", roles: [A, S, V], C: Products },
+  { key: "receipts", label: "Cheklar", icon: "receipt", sub: "Sotuv cheklari: qayta ko'rish va chop etish", roles: [A, S, V], C: Receipts },
   { key: "moves", label: "Kirim-chiqim", icon: "swap", sub: "Barcha kirim, sotuv va chiqimlar tarixi", roles: [A, S], C: Movements },
+  { key: "stocktake", label: "Inventarizatsiya", icon: "clipboard", sub: "Tovarni sanab, tizimdagi qoldiq bilan solishtiring", roles: [A, S], C: Stocktake },
   { key: "debts", label: "Qarz daftari", icon: "book", sub: "Mijozlar qarzi va yetkazib beruvchilarga qarzimiz", roles: [A], C: Debts },
   { key: "parties", label: "Kontragentlar", icon: "users", sub: "Mijozlar va yetkazib beruvchilar", roles: [A, S], C: Parties },
   { key: "reports", label: "Hisobotlar", icon: "chart", sub: "Savdo, foyda va eng ko'p sotilgan tovarlar", roles: [A], C: Reports },
-  { key: "users", label: "Xodimlar", icon: "staff", sub: "Hisoblar, rollar va tasdiqlash", roles: [A], C: Users },
+  { key: "users", label: "Xodimlar", icon: "staff", sub: "Hisoblar va rollar", roles: [A], C: Users },
   { key: "profile", label: "Profil", icon: "user", sub: "Hisobingiz, parol va Telegram", roles: [A, S, V], C: Profile },
 ];
 const TABS = { admin: ["home", "sale", "products", "debts"], storekeeper: ["home", "sale", "products", "moves"], seller: ["home", "sale", "products", "profile"] };
@@ -45,6 +49,7 @@ function Shell({ user, setUser, logout }) {
       <div className={`scrim ${open ? "show" : ""}`} onClick={() => setOpen(false)} />
       <aside className={`side ${open ? "open" : ""}`}>
         <div className="logo"><Mark /> Sklad</div>
+        {user.shop && <div className="shop-pill" title="Sizning do'koningiz">{user.shop.name}</div>}
         <nav>
           {pages.map((p) => (
             <button key={p.key} className={current.key === p.key ? "active" : ""} onClick={() => go(p.key)}>
@@ -54,7 +59,7 @@ function Shell({ user, setUser, logout }) {
         </nav>
         <div className="side-foot">
           <Avatar name={name} />
-          <div className="who"><b>{name}</b><small>{ROLE_NAMES[user.role]}</small></div>
+          <div className="who"><b>{name}</b><small>{user.is_owner ? "Egasi" : ROLE_NAMES[user.role]}</small></div>
           <button onClick={logout} title="Chiqish" aria-label="Chiqish"><Icon name="logout" /></button>
         </div>
       </aside>

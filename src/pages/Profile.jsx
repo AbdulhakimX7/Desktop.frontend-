@@ -37,13 +37,34 @@ export default function Profile({ user, setUser, logout }) {
     }
   };
 
+  const [shopName, setShopName] = useState(user.shop?.name || "");
+  const saveShop = async (e) => {
+    e.preventDefault();
+    try {
+      setUser(await api("/auth/shop/", { method: "POST", body: { name: shopName } }));
+      toast("Do'kon nomi saqlandi");
+    } catch (x) {
+      toast(x.message, "bad");
+    }
+  };
+
   return (
     <section className="grid2">
       <div className="card">
         <h2>{user.full_name || user.username}</h2>
-        <p className="muted">Login: {user.username} · Rol: {ROLE_NAMES[user.role]}</p>
+        <p className="muted">Login: {user.username} · Rol: {user.is_owner ? "Egasi (barcha do'konlarni ko'radi)" : ROLE_NAMES[user.role]}</p>
+        {user.shop && user.role !== "admin" && <p className="muted">Do'kon: <b>{user.shop.name}</b></p>}
         <button className="btn ghost" onClick={logout}>Chiqish</button>
       </div>
+
+      {user.role === "admin" && user.shop && (
+        <form className="card form" onSubmit={saveShop}>
+          <h2>Do'koningiz</h2>
+          <p className="muted small-note">Nomi chekda, Telegram xabarlarida va qarz eslatmalarida ko'rinadi.</p>
+          <label className="field"><span>Do'kon nomi</span><input value={shopName} onChange={(e) => setShopName(e.target.value)} maxLength={120} required /></label>
+          <button className="btn primary" disabled={!shopName.trim() || shopName.trim() === user.shop.name}>Saqlash</button>
+        </form>
+      )}
 
       <div className="card">
         <h2>Telegram bot</h2>

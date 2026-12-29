@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { api, useApi } from "../api.js";
 import PartyPicker from "../PartyPicker.jsx";
+import { ReceiptModal } from "../Receipt.jsx";
 import Scanner from "../Scanner.jsx";
 import { Empty, ErrorBox, Icon, fmt, money, useToast } from "../ui.jsx";
 
@@ -13,6 +14,7 @@ export default function Sale() {
   const [paid, setPaid] = useState("");
   const [scan, setScan] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [receipt, setReceipt] = useState(null);
 
   const total = cart.reduce((s, i) => s + (Number(i.amount) || 0) * (Number(i.price) || 0), 0);
   const paidNum = paid === "" ? total : Math.min(Math.max(Number(paid) || 0, 0), total);
@@ -72,6 +74,7 @@ export default function Sale() {
       setCart([]);
       setPaid("");
       setParty("");
+      setReceipt(res.receipt);
       reload();
     } catch (e) {
       toast(e.message, "bad");
@@ -154,6 +157,7 @@ export default function Sale() {
       {cart.length > 0 && (
         <a className="fab" href="#cart">Savat: {cart.length} ta · {money(total)}</a>
       )}
+      {receipt && <ReceiptModal receipt={receipt} auto onClose={() => setReceipt(null)} />}
       {scan && (
         <Scanner onClose={() => setScan(false)} onDetect={(code) => { setScan(false); byCode(code); }} />
       )}

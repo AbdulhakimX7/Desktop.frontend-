@@ -19,7 +19,7 @@ export const todayText = () => {
 };
 
 export const ROLE_NAMES = { admin: "Admin", storekeeper: "Omborchi", seller: "Sotuvchi", pending: "Tasdiq kutilmoqda" };
-export const KIND_NAMES = { in: "Kirim", sale: "Sotuv", return: "Qaytarish", writeoff: "Yaroqsiz" };
+export const KIND_NAMES = { in: "Kirim", sale: "Sotuv", return: "Qaytarish", writeoff: "Yaroqsiz", stocktake: "Inventarizatsiya" };
 
 const ICONS = {
   home: "M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z",
@@ -47,6 +47,9 @@ const ICONS = {
   send: "M21 3L10 14M21 3l-7 18-4-7-7-4z",
   shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
   more: "M5 12h.01M12 12h.01M19 12h.01",
+  receipt: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3",
+  printer: "M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z",
+  clipboard: "M9 4h6a1 1 0 0 1 1 1v2H8V5a1 1 0 0 1 1-1zM8 5.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6.5a1 1 0 0 0-1-1h-2M9 13l2 2 4-4",
 };
 
 export const Icon = ({ name, size = 20 }) => (
