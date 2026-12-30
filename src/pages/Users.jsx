@@ -7,7 +7,7 @@ const STAFF_ROLES = ["seller", "storekeeper"];
 function UserForm({ initial, me, shops, onSaved, onClose }) {
   const toast = useToast();
   const owner = me.is_owner;
-  const [f, setF] = useState(initial ? { ...initial, password: "" } : { username: "", full_name: "", role: "seller", password: "", shop: me.shop?.id || "" });
+  const [f, setF] = useState(initial ? { ...initial, password: "", shop: initial.shop || me.shop?.id || "" } : { username: "", full_name: "", role: "seller", password: "", shop: me.shop?.id || "" });
   const [err, setErr] = useState("");
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const editingSelf = initial && initial.id === me.id;
@@ -19,7 +19,7 @@ function UserForm({ initial, me, shops, onSaved, onClose }) {
     const body = { username: f.username, full_name: f.full_name };
     if (!editingSelf) body.role = f.role;
     if (f.password) body.password = f.password;
-    if (!initial && owner && f.role !== "admin" && f.shop) body.shop = f.shop;
+    if (owner && f.role !== "admin" && f.shop && (!initial || Number(f.shop) !== initial.shop)) body.shop = f.shop;
     try {
       if (initial) await api(`/users/${initial.id}/`, { method: "PATCH", body });
       else await api("/users/", { method: "POST", body });
@@ -45,7 +45,7 @@ function UserForm({ initial, me, shops, onSaved, onClose }) {
             </select>
           </label>
         )}
-        {!initial && owner && f.role !== "admin" && shops.length > 1 && (
+        {owner && f.role !== "admin" && shops.length > 1 && (
           <label className="field"><span>Qaysi do'konga</span>
             <select value={f.shop} onChange={set("shop")}>
               {shops.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -82,6 +82,7 @@ function People({ list, me, onEdit, onRemove }) {
                 {u.telegram_linked && <span className="chip tg"><Icon name="send" size={12} /> Telegram</span>}
               </span>
             </div>
+            {protectedAdmin && <small className="muted">Faqat egasi o'zgartiradi</small>}
             {!protectedAdmin && (
               <span className="row-acts">
                 <button className="btn small ghost" onClick={() => onEdit(u)}>Tahrir</button>
@@ -100,9 +101,12 @@ export default function Users({ user }) {
   const toast = useToast();
   const [modal, setModal] = useState(null);
   const done = () => { setModal(null); reload(); };
+  const [pendingShop, setPendingShop] = useState("");
   const approve = async (u, role) => {
     try {
-      await api(`/users/${u.id}/`, { method: "PATCH", body: { role, approved: true } });
+      const body = { role, approved: true };
+      if (role !== "admin" && pendingShop) body.shop = pendingShop;
+      await api(`/users/${u.id}/`, { method: "PATCH", body });
       toast(`${u.full_name || u.username} tasdiqlandi`);
       reload();
     } catch (e) {
@@ -138,6 +142,15 @@ export default function Users({ user }) {
       {pending.length > 0 && (
         <div className="card pending-card">
           <h2>Tasdiqlash kutilmoqda ({pending.length})</h2>
+          <p className="muted small-note">Rol bering: Admin bo'lsa unga alohida, bo'sh do'kon ochiladi. Sotuvchi yoki omborchi bo'lsa, tanlangan do'konga qo'shiladi.</p>
+          {user.is_owner && groups.length > 1 && (
+            <label className="field" style={{ maxWidth: 320, marginBottom: 12 }}><span>Xodim qaysi do'konga qo'shilsin</span>
+              <select value={pendingShop} onChange={(e) => setPendingShop(e.target.value)}>
+                <option value="">Mening do'konim</option>
+                {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+              </select>
+            </label>
+          )}
           <ul className="people">
             {pending.map((u) => (
               <li key={u.id}>
@@ -149,7 +162,7 @@ export default function Users({ user }) {
                 <span className="row-acts">
                   <button className="btn small success" onClick={() => approve(u, "seller")}>Sotuvchi</button>
                   <button className="btn small success" onClick={() => approve(u, "storekeeper")}>Omborchi</button>
-                  {user.is_owner && <button className="btn small success" onClick={() => approve(u, "admin")}>Admin</button>}
+                  {user.is_owner && <button className="btn small success" onClick={() => approve(u, "admin")}>Admin (yangi do'kon)</button>}
                   <button className="btn small danger" onClick={() => remove(u)}>Rad etish</button>
                 </span>
               </li>
@@ -167,7 +180,7 @@ export default function Users({ user }) {
           <span className="grow" />
           <button className="btn primary" onClick={() => setModal({ initial: null })}><Icon name="plus" /> Yangi xodim</button>
         </div>
-        {user.is_owner && <p className="muted small-note" style={{ marginTop: 8 }}>Yangi ro'yxatdan o'tgan har bir odam o'z alohida do'koni bilan admin bo'ladi. Siz hammasini shu yerda ko'rasiz.</p>}
+        {user.is_owner && <p className="muted small-note" style={{ marginTop: 8 }}>Yangi ro'yxatdan o'tganlar sizning tasdig'ingizni kutadi. Admin va do'konni faqat siz berasiz. Adminlar qo'shgan xodimlar ham shu yerda ko'rinadi.</p>}
       </div>
 
       {loading ? <div className="card"><Skeleton /></div> : !active.length ? <div className="card"><Empty>Xodim yo'q</Empty></div> : user.is_owner ? (
